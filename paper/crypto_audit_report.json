@@ -1,0 +1,483 @@
+{
+  "timestamp": "2026-05-29T13:56:00.285468",
+  "tensor_sizes": [
+    8,
+    16,
+    32,
+    64,
+    128
+  ],
+  "overall_pass": false,
+  "aggregate": {
+    "8": {
+      "nist_pass": 12,
+      "nist_total": 12,
+      "entropy": {
+        "shannon": 7.9981,
+        "min_entropy": 7.8152,
+        "chi_square": {
+          "stat": 265.7,
+          "p": 0.309721,
+          "pass": true
+        },
+        "unique_bytes": 256,
+        "unique_ratio": 1.0
+      },
+      "compression_ratio": 1.0004,
+      "crypto_tests": {
+        "Known Answer Test (KAT)": {
+          "grade": "PASS",
+          "details": {}
+        },
+        "Strict Avalanche Criterion (SAC)": {
+          "grade": "PASS",
+          "details": {
+            "avg": 49.72,
+            "min": 44.73,
+            "max": 54.88,
+            "std_dev": 2.324,
+            "trials": 100,
+            "expected": 50.0
+          }
+        },
+        "Bit Independence Criterion (BIC)": {
+          "grade": "PASS",
+          "details": {
+            "avg_xor": 0.5011,
+            "expected": 0.5,
+            "pairs": 100800
+          }
+        },
+        "Differential Uniformity": {
+          "grade": "PASS",
+          "details": {
+            "avg_hw": 128.18,
+            "expected_hw": 128.0,
+            "min_hw": 104,
+            "max_hw": 150
+          }
+        },
+        "Nonce Sensitivity": {
+          "grade": "PASS",
+          "details": {
+            "avg": 40.55,
+            "min": 0.0,
+            "max": 54.3,
+            "trials": 128
+          }
+        },
+        "Pattern Sensitivity": {
+          "grade": "PASS",
+          "details": {}
+        },
+        "Non-Linearity (GF(2) Diffusion)": {
+          "grade": "PASS",
+          "details": {
+            "linear_prediction_match": 0.0
+          }
+        },
+        "Periodicity / Slide Attack Resistance": {
+          "grade": "PASS",
+          "details": {}
+        },
+        "Related-Key Sensitivity": {
+          "grade": "PASS",
+          "details": {
+            "avg": 51.2,
+            "min": 46.09,
+            "max": 57.42,
+            "trials": 72
+          }
+        },
+        "Collision Resistance": {
+          "grade": "PASS",
+          "details": {
+            "trials": 500
+          }
+        },
+        "Meet-in-the-Middle Heuristic": {
+          "grade": "PASS",
+          "details": {
+            "pass0_correlation": 0.0625
+          }
+        }
+      }
+    },
+    "16": {
+      "nist_pass": 10,
+      "nist_total": 12,
+      "entropy": {
+        "shannon": 7.9981,
+        "min_entropy": 7.7831,
+        "chi_square": {
+          "stat": 258.02,
+          "p": 0.435336,
+          "pass": true
+        },
+        "unique_bytes": 256,
+        "unique_ratio": 1.0
+      },
+      "compression_ratio": 1.0004,
+      "crypto_tests": {
+        "Known Answer Test (KAT)": {
+          "grade": "PASS",
+          "details": {}
+        },
+        "Strict Avalanche Criterion (SAC)": {
+          "grade": "PASS",
+          "details": {
+            "avg": 49.87,
+            "min": 45.7,
+            "max": 53.91,
+            "std_dev": 1.832,
+            "trials": 100,
+            "expected": 50.0
+          }
+        },
+        "Bit Independence Criterion (BIC)": {
+          "grade": "PASS",
+          "details": {
+            "avg_xor": 0.4982,
+            "expected": 0.5,
+            "pairs": 100800
+          }
+        },
+        "Differential Uniformity": {
+          "grade": "PASS",
+          "details": {
+            "avg_hw": 128.56,
+            "expected_hw": 128.0,
+            "min_hw": 99,
+            "max_hw": 152
+          }
+        },
+        "Nonce Sensitivity": {
+          "grade": "PASS",
+          "details": {
+            "avg": 49.3,
+            "min": 0.0,
+            "max": 53.52,
+            "trials": 128
+          }
+        },
+        "Pattern Sensitivity": {
+          "grade": "PASS",
+          "details": {}
+        },
+        "Non-Linearity (GF(2) Diffusion)": {
+          "grade": "PASS",
+          "details": {
+            "linear_prediction_match": 0.0
+          }
+        },
+        "Periodicity / Slide Attack Resistance": {
+          "grade": "PASS",
+          "details": {}
+        },
+        "Related-Key Sensitivity": {
+          "grade": "PASS",
+          "details": {
+            "avg": 50.18,
+            "min": 44.92,
+            "max": 55.86,
+            "trials": 72
+          }
+        },
+        "Collision Resistance": {
+          "grade": "PASS",
+          "details": {
+            "trials": 500
+          }
+        },
+        "Meet-in-the-Middle Heuristic": {
+          "grade": "PASS",
+          "details": {
+            "pass0_correlation": 0.0
+          }
+        }
+      }
+    },
+    "32": {
+      "nist_pass": 12,
+      "nist_total": 12,
+      "entropy": {
+        "shannon": 7.9982,
+        "min_entropy": 7.8382,
+        "chi_square": {
+          "stat": 249.02,
+          "p": 0.593768,
+          "pass": true
+        },
+        "unique_bytes": 256,
+        "unique_ratio": 1.0
+      },
+      "compression_ratio": 1.0004,
+      "crypto_tests": {
+        "Known Answer Test (KAT)": {
+          "grade": "PASS",
+          "details": {}
+        },
+        "Strict Avalanche Criterion (SAC)": {
+          "grade": "PASS",
+          "details": {
+            "avg": 50.31,
+            "min": 43.75,
+            "max": 54.69,
+            "std_dev": 2.1265,
+            "trials": 100,
+            "expected": 50.0
+          }
+        },
+        "Bit Independence Criterion (BIC)": {
+          "grade": "PASS",
+          "details": {
+            "avg_xor": 0.499,
+            "expected": 0.5,
+            "pairs": 100800
+          }
+        },
+        "Differential Uniformity": {
+          "grade": "PASS",
+          "details": {
+            "avg_hw": 128.32,
+            "expected_hw": 128.0,
+            "min_hw": 104,
+            "max_hw": 152
+          }
+        },
+        "Nonce Sensitivity": {
+          "grade": "PASS",
+          "details": {
+            "avg": 50.1,
+            "min": 0.0,
+            "max": 55.27,
+            "trials": 128
+          }
+        },
+        "Pattern Sensitivity": {
+          "grade": "PASS",
+          "details": {}
+        },
+        "Non-Linearity (GF(2) Diffusion)": {
+          "grade": "PASS",
+          "details": {
+            "linear_prediction_match": 0.0
+          }
+        },
+        "Periodicity / Slide Attack Resistance": {
+          "grade": "PASS",
+          "details": {}
+        },
+        "Related-Key Sensitivity": {
+          "grade": "PASS",
+          "details": {
+            "avg": 50.16,
+            "min": 43.36,
+            "max": 55.86,
+            "trials": 72
+          }
+        },
+        "Collision Resistance": {
+          "grade": "PASS",
+          "details": {
+            "trials": 500
+          }
+        },
+        "Meet-in-the-Middle Heuristic": {
+          "grade": "PASS",
+          "details": {
+            "pass0_correlation": 0.0
+          }
+        }
+      }
+    },
+    "64": {
+      "nist_pass": 12,
+      "nist_total": 12,
+      "entropy": {
+        "shannon": 7.9983,
+        "min_entropy": 7.7895,
+        "chi_square": {
+          "stat": 232.31,
+          "p": 0.84284,
+          "pass": true
+        },
+        "unique_bytes": 256,
+        "unique_ratio": 1.0
+      },
+      "compression_ratio": 1.0004,
+      "crypto_tests": {
+        "Known Answer Test (KAT)": {
+          "grade": "PASS",
+          "details": {}
+        },
+        "Strict Avalanche Criterion (SAC)": {
+          "grade": "PASS",
+          "details": {
+            "avg": 49.87,
+            "min": 45.12,
+            "max": 53.71,
+            "std_dev": 1.9728,
+            "trials": 100,
+            "expected": 50.0
+          }
+        },
+        "Bit Independence Criterion (BIC)": {
+          "grade": "PASS",
+          "details": {
+            "avg_xor": 0.5009,
+            "expected": 0.5,
+            "pairs": 100800
+          }
+        },
+        "Differential Uniformity": {
+          "grade": "PASS",
+          "details": {
+            "avg_hw": 127.55,
+            "expected_hw": 128.0,
+            "min_hw": 108,
+            "max_hw": 151
+          }
+        },
+        "Nonce Sensitivity": {
+          "grade": "PASS",
+          "details": {
+            "avg": 49.27,
+            "min": 0.0,
+            "max": 53.71,
+            "trials": 128
+          }
+        },
+        "Pattern Sensitivity": {
+          "grade": "PASS",
+          "details": {}
+        },
+        "Non-Linearity (GF(2) Diffusion)": {
+          "grade": "PASS",
+          "details": {
+            "linear_prediction_match": 0.0
+          }
+        },
+        "Periodicity / Slide Attack Resistance": {
+          "grade": "PASS",
+          "details": {}
+        },
+        "Related-Key Sensitivity": {
+          "grade": "PASS",
+          "details": {
+            "avg": 50.11,
+            "min": 43.75,
+            "max": 55.08,
+            "trials": 72
+          }
+        },
+        "Collision Resistance": {
+          "grade": "PASS",
+          "details": {
+            "trials": 500
+          }
+        },
+        "Meet-in-the-Middle Heuristic": {
+          "grade": "PASS",
+          "details": {
+            "pass0_correlation": 0.0
+          }
+        }
+      }
+    },
+    "128": {
+      "nist_pass": 12,
+      "nist_total": 12,
+      "entropy": {
+        "shannon": 7.9983,
+        "min_entropy": 7.8316,
+        "chi_square": {
+          "stat": 233.02,
+          "p": 0.834768,
+          "pass": true
+        },
+        "unique_bytes": 256,
+        "unique_ratio": 1.0
+      },
+      "compression_ratio": 1.0004,
+      "crypto_tests": {
+        "Known Answer Test (KAT)": {
+          "grade": "PASS",
+          "details": {}
+        },
+        "Strict Avalanche Criterion (SAC)": {
+          "grade": "PASS",
+          "details": {
+            "avg": 50.25,
+            "min": 45.51,
+            "max": 54.3,
+            "std_dev": 1.9839,
+            "trials": 100,
+            "expected": 50.0
+          }
+        },
+        "Bit Independence Criterion (BIC)": {
+          "grade": "PASS",
+          "details": {
+            "avg_xor": 0.4996,
+            "expected": 0.5,
+            "pairs": 100800
+          }
+        },
+        "Differential Uniformity": {
+          "grade": "PASS",
+          "details": {
+            "avg_hw": 127.72,
+            "expected_hw": 128.0,
+            "min_hw": 105,
+            "max_hw": 148
+          }
+        },
+        "Nonce Sensitivity": {
+          "grade": "PASS",
+          "details": {
+            "avg": 49.14,
+            "min": 0.0,
+            "max": 53.71,
+            "trials": 128
+          }
+        },
+        "Pattern Sensitivity": {
+          "grade": "PASS",
+          "details": {}
+        },
+        "Non-Linearity (GF(2) Diffusion)": {
+          "grade": "PASS",
+          "details": {
+            "linear_prediction_match": 0.0
+          }
+        },
+        "Periodicity / Slide Attack Resistance": {
+          "grade": "PASS",
+          "details": {}
+        },
+        "Related-Key Sensitivity": {
+          "grade": "PASS",
+          "details": {
+            "avg": 50.55,
+            "min": 46.09,
+            "max": 55.47,
+            "trials": 72
+          }
+        },
+        "Collision Resistance": {
+          "grade": "PASS",
+          "details": {
+            "trials": 500
+          }
+        },
+        "Meet-in-the-Middle Heuristic": {
+          "grade": "PASS",
+          "details": {
+            "pass0_correlation": 0.0
+          }
+        }
+      }
+    }
+  }
+}

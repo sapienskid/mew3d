@@ -1,0 +1,493 @@
+\documentclass[aspectratio=169]{beamer}
+\usetheme{metropolis}
+\metroset{sectionpage=none}
+
+% Packages
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{booktabs}
+\usepackage{tikz}
+\usepackage[authoryear]{natbib}
+% Title information
+\title{MEW 3D: A Three-Dimensional Extension of Matrix Encryption Walks}
+\author{Sabin Pokharel,\and Priti Tamang,\and Ishan Acharya, \and Harish Chandra Bhandari}
+\institute{Department of Mathematics, Kathmandu University}
+
+\titlegraphic{\vspace{-0.5cm}}
+
+\begin{document}
+
+% --- Slide 1: Title ---
+\maketitle
+
+% --- Slide 2: Outline ---
+\begin{frame}{Outline}
+\tableofcontents
+\end{frame}
+
+%=============================================================================
+\section{Cryptography Fundamentals}
+
+% --- Slide 3: What is Cryptography? ---
+\begin{frame}{What is Cryptography?}
+\begin{block}{Definition}
+The science of transforming readable information (\textbf{plaintext}) into an unreadable form (\textbf{ciphertext}) using a secret \textbf{key}, so that only authorized parties can reverse it.
+\end{block}
+
+\vspace{0.5em}
+\begin{columns}[T]
+\column{0.48\textwidth}
+\textbf{Key Concepts}
+\begin{itemize}\itemsep4pt
+    \item \textbf{Plaintext:} Original message
+    \item \textbf{Ciphertext:} Encrypted message
+    \item \textbf{Key:} Secret used to encrypt/decrypt
+\end{itemize}
+
+\column{0.48\textwidth}
+\textbf{Simple Example (Caesar Cipher)}
+\begin{itemize}\itemsep4pt
+    \item Plaintext: ``HELLO''
+    \item Key: shift each letter by 3
+    \item Ciphertext: ``KHOOR''
+\end{itemize}
+\end{columns}
+\end{frame}
+
+% --- Slide 4: Essential Terms ---
+\begin{frame}{Essential Terms}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{columns}[T]
+\column{0.48\textwidth}
+\begin{tabular}{p{0.25\textwidth}p{0.65\textwidth}}
+\toprule
+\textbf{Term} & \textbf{What it means} \\
+\midrule
+\textbf{XOR} ($\oplus$) & $P \oplus K = C$, $C \oplus K = P$ \\
+\midrule
+\textbf{Byte} & 8 bits. Values 0--255 \\
+\midrule
+\textbf{Stream Cipher} & Byte-by-byte via keystream \\
+\bottomrule
+\end{tabular}
+
+\column{0.48\textwidth}
+\begin{tabular}{p{0.25\textwidth}p{0.65\textwidth}}
+\toprule
+\textbf{Term} & \textbf{What it means} \\
+\midrule
+\textbf{Avalanche} & 1-bit change $\Rightarrow$ $\sim$50\% bits flip \\
+\midrule
+\textbf{Entropy} & Randomness; ideal = 8.0 bits/byte \\
+\midrule
+\textbf{Key Space} & Larger = harder to brute-force \\
+\bottomrule
+\end{tabular}
+\end{columns}
+\end{frame}
+
+%=============================================================================
+\section{Introduction}
+
+% --- Slide 5: Problem & Motivation ---
+\begin{frame}{Why Do We Need MEW 3D?}
+\begin{columns}[T]
+\column{0.48\textwidth}
+\textbf{MEW 2D Limitations} \citep{dunmore2023mew}
+\begin{itemize}\itemsep3pt
+    \item Walks on a flat grid (4 directions)
+    \item Small state space ($n^2$ cells)
+    \item Can get stuck in short cyclic paths
+    \item No way to detect tampering
+\end{itemize}
+
+\column{0.48\textwidth}
+\textbf{Our MEW 3D Solution}
+\begin{itemize}\itemsep3pt
+    \item Walks through a 3D cube (6 directions)
+    \item Much larger space ($n^3$ cells)
+    \item Three encryption passes for diffusion
+    \item Built-in tamper detection (HMAC)
+\end{itemize}
+\end{columns}
+
+\vspace{0.8em}
+\begin{block}{Goal}
+Extend the Matrix Encryption Walk into three dimensions to make it more secure and harder to attack.
+\end{block}
+\end{frame}
+
+%=============================================================================
+\section{Background: MEW 2D}
+
+% --- Slide 6: MEW 2D Overview ---
+\begin{frame}{How the Original MEW (2D) Works}
+\textbf{Idea:} Walk through two $n \times n$ grids of random bytes. Each plaintext byte steers the walk \citep{dunmore2023mew}.
+
+\vspace{0.5em}
+\begin{columns}[T]
+\column{0.48\textwidth}
+\textbf{Step by step}
+\begin{enumerate}\itemsep3pt
+    \item XOR plaintext byte with grid cell
+    \item Last 2 bits pick direction (up/down/left/right)
+    \item Other bits set step distance
+    \item XOR result with second grid cell
+\end{enumerate}
+
+\column{0.48\textwidth}
+\textbf{Properties}
+\begin{itemize}\itemsep3pt
+    \item Uses two random matrices (KM1, KM2)
+    \item 2-pass: encrypt, reverse, encrypt again
+    \item Fast --- only XOR operations
+    \item $O(L)$ time per message byte
+\end{itemize}
+\end{columns}
+\end{frame}
+
+%=============================================================================
+\section{MEW 3D Algorithm}
+
+% --- Slide 7: How the 3D Walk Works ---
+\begin{frame}{The 3D Walk}
+\small
+\begin{columns}[T]
+\column{0.52\textwidth}
+\textbf{Setup:} Two $n \times n \times n$ cubes $K_1, K_2$ filled with random bytes from the key. A walker starts at position $(x,y,z)$ inside the cube with a 32-bit internal state $S$.
+
+\vspace{0.2em}
+For each plaintext byte $p_i$ at step $i$:
+
+\begin{enumerate}\itemsep3pt
+    \item Read $a = K_1[x,y,z]$, $b = K_2[x,y,z]$
+    \item Keystream byte $\kappa = \text{GF\_INV}[\; (S \oplus b) \otimes a \;] \oplus a$
+    \item Ciphertext byte $c_i = \text{GF\_INV}[\; p_i \oplus \kappa \;]$
+    \item Update state $S \gets \text{mix}(S, c_i, a, b)$ (multiply-rotate-XOR)
+    \item Fold $S$ to one byte $\chi$, then move via $d = \chi \oplus a \oplus b$
+\end{enumerate}
+
+\column{0.44\textwidth}
+\vspace{0.2cm}
+\textbf{Step vector} from byte $d$:
+\begin{align*}
+\text{axis} &= d \bmod 3 \quad (0,1,2 \to \text{X,Y,Z}) \\
+\text{dist} &= \lfloor d/3\rfloor \bmod 28 + 1 \\
+\text{sign} &= +1 \text{ if } \lfloor d/3\rfloor \text{ even}; -1 \text{ if odd}
+\end{align*}
+
+\vspace{0.15cm}
+\textbf{Three passes:} forward $\to$ reverse $\to$ forward, each with different starting positions derived from the nonce.
+
+\vspace{0.15cm}
+\textbf{Notation:} $\otimes$ = multiplication in GF(256) \citep{lidl1997finite}; GF\_INV = $x \mapsto x^{-1}$ in GF(256), i.e.\ the AES S-box \citep{nist2001aes}.
+\end{columns}
+\end{frame}
+
+% --- Slide 8: Why GF(256)? ---
+\begin{frame}{Why GF(256) Operations?}
+\small
+\begin{columns}[T]
+\column{0.48\textwidth}
+\textbf{Two GF(256) operations provide non-linearity:}
+
+\begin{itemize}\itemsep4pt
+    \item \textbf{Multiplication $\otimes$ in $\mathbb{F}_{2^8}$}: Prevents linear solving (e.g.\ Gaussian elimination) that pure-XOR ciphers suffer from.
+    \item \textbf{Inversion $x \mapsto x^{-1}$ in $\mathbb{F}_{2^8}$}: The AES S-box~\citep{nist2001aes}. Maximally non-linear --- any linear approximation succeeds with probability $\le 1/2$.
+\end{itemize}
+
+\vspace{0.2em}
+The field $\mathbb{F}_{2^8}$ is bytes as polynomials mod $x^8 + x^4 + x^3 + x + 1$.
+
+\column{0.48\textwidth}
+\textbf{All walk operations are byte-wide:}
+\begin{itemize}\itemsep4pt
+    \item \textbf{Read:} two bytes from the cubes
+    \item \textbf{Mix:} XOR, GF(256) multiply, invert
+    \item \textbf{Move:} XOR three bytes, split into axis + distance
+    \item \textbf{State:} 32-bit multiply-rotate-XOR
+\end{itemize}
+
+\vspace{0.2cm}
+\textbf{Constant-time:} no data-dependent branches or table lookups.
+\end{columns}
+\end{frame}
+
+% --- Slide 9: Three-Pass Encryption ---
+\begin{frame}{Three-Pass Encryption}
+\begin{columns}[T]
+\column{0.48\textwidth}
+\begin{enumerate}\itemsep6pt
+    \item \textbf{Pass 0:} Walk forward, encrypt each byte
+    \item \textbf{Reverse} the entire output
+    \item \textbf{Pass 1:} Encrypt the reversed data (new starting position)
+\end{enumerate}
+
+\column{0.48\textwidth}
+\begin{enumerate}\itemsep6pt
+    \setcounter{enumi}{3}
+    \item \textbf{Reverse} again
+    \item \textbf{Pass 2:} Final pass for complete diffusion
+    \item \textbf{Append} 32-byte HMAC-SHA-256 authentication tag \citep{bellare1996hmac}
+\end{enumerate}
+\end{columns}
+
+\vspace{0.5em}
+\begin{block}{Why three passes?}
+A change to any single byte propagates forward in one pass, then backward via reversal, then forward again --- ensuring every output byte depends on every input byte.
+\end{block}
+\end{frame}
+
+% --- Slide 10: Worked Example ---
+\begin{frame}{Worked Example: Encrypting ``MEW''}
+\begin{columns}[T]
+\column{0.28\textwidth}
+\textbf{Input:}
+\begin{table}\footnotesize
+\begin{tabular}{cc}
+\toprule
+\textbf{Char} & \textbf{Value} \\
+\midrule
+M & 77 \\
+E & 69 \\
+W & 87 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\column{0.70\textwidth}
+\textbf{Per byte (e.g.\ `M' = 77) with current state $S$:}\footnotesize
+\begin{enumerate}\itemsep2pt
+    \item Read $a = K_1[x,y,z]$, $b = K_2[x,y,z]$
+    \item $\text{inner} = \text{GF\_MUL}((S \oplus b),\, a)$\\
+          e.g.\ $\text{GF\_MUL}((\texttt{0x4A} \oplus \texttt{0x47}),\, \texttt{0xA4}) = \texttt{0x55}$
+    \item $\text{keystream} = \text{NONZERO}(\text{GF\_INV}[\texttt{0x55}] \oplus \texttt{0xA4}) = \texttt{0x81}$
+    \item $\text{cipher} = \text{GF\_INV}[77 \oplus \texttt{0x81}] = \texttt{0x1B} = 27$
+    \item Update $S \gets \text{mix}(S, \text{cipher}, a, b)$
+    \item Move via step vector derived from folded $S \oplus a \oplus b$
+\end{enumerate}
+\end{columns}
+
+\vspace{0.2em}
+\begin{alertblock}{Key Insight}
+1-bit change in ``M'' sends the walk on a completely different path, producing entirely different ciphertext --- the \textbf{avalanche effect}.
+\end{alertblock}
+\end{frame}
+
+%=============================================================================
+\section{Implementation}
+
+% --- Slide 11: Implementation ---
+\begin{frame}{Implementation Details}
+\begin{columns}[T]
+\column{0.48\textwidth}
+\textbf{Tools}
+\begin{itemize}\itemsep3pt
+    \item Python 3 reference implementation
+    \item \texttt{secrets} module for random bytes
+    \item SHAKE-256 for key derivation \citep{dworkin2015sha3}
+    \item NumPy for tensor storage
+\end{itemize}
+
+\column{0.48\textwidth}
+\textbf{What we tested}
+\begin{itemize}\itemsep3pt
+    \item Tensor sizes: $n = 8, 16, 32, 64, 128$ (powers of two)
+    \item \textit{Power-of-two sizes match standard cryptographic practice and ensure clean byte alignment.}
+    \item Avalanche: 1{,}000 trials per size \citep{webster1986sbox}
+    \item NIST randomness: 100 trials \citep{rukhin2010nist}
+    \item Shannon entropy \citep{shannon1948}
+\end{itemize}
+\end{columns}
+\end{frame}
+
+%=============================================================================
+\section{Results}
+
+% --- Slide 12: 3D Walk Trajectory ---
+\begin{frame}{3D Tensor Walk Trajectory}
+\begin{columns}[T]
+\column{0.55\textwidth}
+\begin{figure}
+    \centering
+    \includegraphics[width=\linewidth,height=4.5cm,keepaspectratio]{3d_trajectory_walk.png}
+    \caption{Visualized path of the state pointer ($n=64$)}
+\end{figure}
+
+\column{0.42\textwidth}
+\vspace{1.5em}
+\textbf{Key observations:}
+\begin{itemize}\itemsep6pt
+    \item Highly non-linear spatial jumps
+    \item Effectively utilizes $O(n^3)$ space
+    \item No distinct localized patterns
+    \item Data-driven path prevents prediction
+\end{itemize}
+\end{columns}
+\end{frame}
+
+% --- Slide 13: SAC ---
+\begin{frame}{Avalanche Effect (SAC)}
+\begin{columns}[T]
+\column{0.58\textwidth}
+\begin{figure}
+    \centering
+    \includegraphics[width=\linewidth,height=4.5cm,keepaspectratio]{sac_vs_n.png}
+    \caption{SAC across tensor sizes (1K trials each)}
+\end{figure}
+
+\column{0.42\textwidth}
+\vspace{0.5em}
+\textbf{What this means:}
+\begin{itemize}\itemsep3pt
+    \item Flip 1 bit in input $\to$ ${\sim}50\%$ of output bits change
+    \item Matches the ideal target \citep{webster1986sbox}
+    \item Consistent across all tensor sizes
+\end{itemize}
+\end{columns}
+\end{frame}
+
+% --- Slide 14: Entropy + Frequency ---
+\begin{frame}{Entropy \& Byte Distribution}
+\begin{columns}[T]
+\column{0.48\textwidth}
+\begin{figure}
+    \centering
+    \includegraphics[width=\linewidth,height=3.5cm,keepaspectratio]{entropy_convergence.png}
+    \caption{\scriptsize Entropy vs message length \citep{shannon1948}}
+\end{figure}
+\begin{itemize}\small\itemsep1pt
+    \item Approaches ideal 8.0 bits/byte
+    \item Near-ideal ($>$7.9 bits/byte) above $\sim$5{,}000 bytes
+\end{itemize}
+
+\column{0.48\textwidth}
+\begin{figure}
+    \centering
+    \includegraphics[width=\linewidth,height=3.5cm,keepaspectratio]{byte_distribution.png}
+    \caption{\scriptsize Byte frequency over 1 MB plaintext}
+\end{figure}
+\begin{itemize}\small\itemsep1pt
+    \item Flat, uniform distribution
+    \item No patterns to exploit
+\end{itemize}
+\end{columns}
+\end{frame}
+
+% --- Slide 15: NIST ---
+\begin{frame}{NIST Randomness Tests}
+\begin{figure}
+    \centering
+    \includegraphics[width=\linewidth,height=5cm,keepaspectratio]{nist_p_values.png}
+    \caption{$p$-values over 100 trials (50K bits each)}
+\end{figure}
+
+\end{frame}
+
+%=============================================================================
+\section{Comparison}
+
+% --- Slide 16: Validation Summary ---
+\begin{frame}{MEW 2D vs MEW 3D (at $n = 64$)}
+\begin{columns}[T]
+\column{0.55\textwidth}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{2pt}
+\resizebox{0.95\columnwidth}{!}{%
+\begin{tabular}{lcc}
+\toprule
+\textbf{Feature} & \textbf{MEW 2D} ($64^2$) & \textbf{MEW 3D} ($64^3$) \\
+\midrule
+State Space & 4{,}096 cells & 262{,}144 cells \\
+Walk Directions & 4 & 6 (3 axes $\times$ 2) \\
+Encryption Passes & 2 & 3 \\
+Authentication & None & HMAC-SHA-256 \citep{bellare1996hmac} \\
+Key Derivation & Random bytes & SHAKE-256 \citep{dworkin2015sha3} \\
+\midrule
+Enc.\ time (16 KB) & 8.93 ms & $\sim$118 ms \\
+Memory & 8{,}192 B & 524{,}288 B \\
+\bottomrule
+\end{tabular}
+}
+
+\column{0.42\textwidth}
+\textbf{Trade-Off}
+\begin{itemize}\itemsep2pt
+    \item 64$\times$ larger state space
+    \item Built-in tamper detection
+    \item Higher memory + latency
+    \item Scalable tensor sizes
+\end{itemize}
+\end{columns}
+\end{frame}
+
+%=============================================================================
+\section{Discussion}
+
+% --- Slide 17: Strengths & Limitations ---
+\begin{frame}{Strengths \& Limitations}
+\begin{columns}[T]
+\column{0.48\textwidth}
+\textbf{Strengths}
+\begin{itemize}\itemsep3pt
+    \item Large state space
+    \item Ideal avalanche ($\sim$50\%)
+    \item Passes NIST randomness tests
+    \item Linear time: $O(L)$
+    \item Built-in integrity (HMAC)
+\end{itemize}
+
+\column{0.48\textwidth}
+\textbf{Limitations}
+\begin{itemize}\itemsep3pt
+    \item Higher memory ($O(n^3)$)
+    \item 3-pass increases latency
+    \item Python ref.\ is slow (${\sim}135$ KB/s)
+    \item No formal security proof
+    \item Side channels not yet studied
+\end{itemize}
+\end{columns}
+\end{frame}
+
+% --- Slide 18: Conclusion & Future Work ---
+\begin{frame}{Conclusion \& Future Work}
+\begin{columns}[T]
+\column{0.48\textwidth}
+\begin{block}{What We Achieved}
+\begin{itemize}\itemsep2pt
+    \item Extended MEW from 2D grids to 3D tensors
+    \item Verified $\sim$50\% avalanche and near-ideal entropy
+    \item Passed NIST SP 800-22 over 100 trials
+    \item Added HMAC-SHA-256 authentication
+\end{itemize}
+\end{block}
+
+\column{0.48\textwidth}
+\textbf{Next Steps:}
+\begin{enumerate}\itemsep4pt
+    \item Implement in C/FPGA for real-world speed
+    \item Formal proof of 3D walk collision bounds
+    \item Side-channel analysis and constant-time impl.
+    \item Integration with asymmetric key exchange
+\end{enumerate}
+\end{columns}
+\end{frame}
+
+% --- Slide 19: Thank You ---
+\begin{frame}[standout]
+Thank You\\
+\vspace{1em}
+\large Questions?
+\end{frame}
+
+% --- Slide 20: References ---
+\begin{frame}[allowframebreaks]{References}
+\footnotesize
+\bibliographystyle{plainnat}
+\bibliography{references}
+\end{frame}
+
+\end{document}
